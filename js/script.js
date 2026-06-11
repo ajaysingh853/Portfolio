@@ -1,52 +1,75 @@
-const spans = document.querySelectorAll('h1 span')
+// Mobile Navigation Toggle
+const hamburger = document.querySelector('.hamburger');
+const navLinks = document.querySelector('.nav-links');
 
-spans.forEach(span => span.addEventListener('mouseover', function (e) {
-    span.classList.add('animated', 'rubberBand')
-}))
-spans.forEach(span => span.addEventListener('mouseout', function (e) {
-    span.classList.remove('animated', 'rubberBand')
-}))
+if (hamburger) {
+  hamburger.addEventListener('click', () => {
+    navLinks.classList.toggle('active');
+    hamburger.classList.toggle('active');
+  });
+}
 
-const htmlBar = document.querySelector('.bar-html')
-const cssBar = document.querySelector('.bar-css')
-const jsBar = document.querySelector('.bar-javascript')
-const reactBar = document.querySelector('.bar-react')
+// Close mobile menu when clicking a link
+const navItems = document.querySelectorAll('.nav-links a');
+navItems.forEach(item => {
+  item.addEventListener('click', () => {
+    navLinks.classList.remove('active');
+    hamburger.classList.remove('active');
+  });
+});
 
-var t1 = new TimelineLite()
-
-t1.fromTo(htmlBar, .75, { width: `calc(0% - 6px)` }, { width: `calc(90% - 6px)`, ease: Power4.easeOut })
-    .fromTo(cssBar, .75, { width: `calc(0% - 6px)` }, { width: `calc(95% - 6px)`, ease: Power4.easeOut })
-    .fromTo(jsBar, .75, { width: `calc(0% - 6px)` }, { width: `calc(75% - 6px)`, ease: Power4.easeOut })
-    .fromTo(reactBar, .75, { width: `calc(0% - 6px)` }, { width: `calc(70% - 6px)`, ease: Power4.easeOut })
-
-const controller = new ScrollMagic.Controller()
-const scene = new ScrollMagic.Scene({
-    triggerElement: '.skills',
-    triggerHook: 0
-})
-    .setTween(t1)
-    .addTo(controller)
-
-const showRequiredCategory = event => {
-
-    const getId = event.id
-    const links = document.querySelectorAll('.work-category button')
-    for (i = 0; i < links.length; i++) {
-        if (links[i].hasAttribute('class')) {
-            links[i].classList.remove('active');
-        }
+// Smooth scroll for navigation links
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+  anchor.addEventListener('click', function (e) {
+    e.preventDefault();
+    const target = document.querySelector(this.getAttribute('href'));
+    if (target) {
+      target.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+      });
     }
-    debugger
-    event.classList.add('active')
-    const getCategory = document.querySelector(`.category-${getId}`)
-    const categories = document.querySelectorAll('div[class^="category-"]')
-    for (i = 0; i < categories.length; i++) {
-        if (categories[i].hasAttribute('class')) {
-            categories[i].classList.remove('showCategory')
-            categories[i].classList.add('hideCategory')
-        }
-    }
+  });
+});
 
-    getCategory.classList.remove('hideCategory')
-    getCategory.classList.add('showCategory')
+// Navbar background on scroll
+const navbar = document.querySelector('.navbar');
+if (navbar) {
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 50) {
+      navbar.style.backgroundColor = 'rgba(13, 17, 23, 0.98)';
+    } else {
+      navbar.style.backgroundColor = 'rgba(13, 17, 23, 0.95)';
+    }
+  });
+}
+
+// Animate elements on scroll
+const observerOptions = {
+  threshold: 0.1,
+  rootMargin: '0px 0px -50px 0px'
+};
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.style.opacity = '1';
+      entry.target.style.transform = 'translateY(0)';
+    }
+  });
+}, observerOptions);
+
+// Apply fade-in animation to sections
+document.querySelectorAll('section').forEach(section => {
+  section.style.opacity = '0';
+  section.style.transform = 'translateY(30px)';
+  section.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+  observer.observe(section);
+});
+
+// Make hero section visible immediately
+const hero = document.querySelector('.hero');
+if (hero) {
+  hero.style.opacity = '1';
+  hero.style.transform = 'translateY(0)';
 }
